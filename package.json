@@ -11,7 +11,8 @@
   "dependencies": {
     "@supabase/supabase-js": "^2.112.2",
     "dotenv": "^17.4.2",
-    "express": "^4.19.2"
+    "express": "^4.19.2",
+    "serverless-http": "^4.0.0"
   },
   "engines": {
     "node": ">=18"

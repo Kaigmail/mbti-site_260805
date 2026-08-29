@@ -1,0 +1,16 @@
+# netlify.toml — HikeMBTI 部署配置
+[build]
+  # 本项目前端不直接读 data/（走 /api/questions），无需复制数据目录
+  # 手动部署（netlify deploy --prod 不带 --build）时此命令不执行，仅占位
+  command = "echo 'no-build: manual local deploy'"
+  publish = "public"
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+
+# /api/* 请求转发给 serverless function（Express app）
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api/:splat"
+  status = 200
