@@ -56,3 +56,12 @@
 - Obsidian:项目索引(🟢完成)+ 踩坑记录 + 复盘 + 对外教程已同步
 - 待办(可选):①线上重新部署 v3(含匹配修复) ②方案B 题目偏心修复 ③推广分享
 - 技能沉淀:vibe-coding-workflow(设计稿先行)、codex(Windows 坑)、coze-deployment 均已更新
+
+## 2026-08-29 Netlify 迁移上线(HikeMBTI)
+- 背景:Supabase 项目改名 HikeMBTI(urbunchmkbiktaknjlbq)并重启;部署从扣子编程迁到 Netlify
+- 改造:server/index.js 拆分 app.js(业务)+ index.js(本地启动);新增 netlify/functions/api.js(serverless-http 包装);netlify.toml(/api/* → 函数);/health 改 /api/health
+- 坑:data JSON 动态 readFileSync(path.join(__dirname)) 在 esbuild 打包后路径错位(ENOENT /var/task/netlify/data) → 全部改相对路径 require 内联(scoring/matching/app 三处)
+- 环境变量:DB_TYPE/SUPABASE_URL/SUPABASE_PUBLISHABLE_KEY(站点级,账号级 env 是 Pro 功能 403);新站点默认访问保护已关(sso_login=false)
+- 验收:home/questions/result(400+200)/save(400)/stats(200,total=19 数据完好);浏览器实测首页+测试页第1/20题正常
+- 站点:https://hike-mbti.netlify.app,自定义域名 hikembti.kai9972.space 已绑定(等 Kai 加 DNS: CNAME hikembti → hike-mbti.netlify.app)
+- 待办:①Kai 腾讯云加 DNS 记录 ②DNS 生效后验收 https://hikembti.kai9972.space ③扣子旧部署可撤
