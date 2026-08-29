@@ -1,17 +1,9 @@
 'use strict';
 
-const fs = require('fs');
-const path = require('path');
-
-const labelsData = JSON.parse(
-  fs.readFileSync(path.join(__dirname, '..', 'data', 'labels.json'), 'utf8')
-);
-const pairsData = JSON.parse(
-  fs.readFileSync(path.join(__dirname, '..', 'data', 'pairs.json'), 'utf8')
-);
-const questionsData = JSON.parse(
-  fs.readFileSync(path.join(__dirname, '..', 'data', 'questions.json'), 'utf8')
-);
+// 用相对路径 require 内联 JSON（Netlify esbuild 打包要求：动态 path.join 会路径错位）
+const labelsData = require('../data/labels.json');
+const pairsData = require('../data/pairs.json');
+const questionsData = require('../data/questions.json');
 
 // Count how many times each dimension actually appears in the 20 questions.
 // Pairs where one side never appears have no discriminative power (e.g.

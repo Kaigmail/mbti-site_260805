@@ -3,7 +3,6 @@
 require('dotenv').config();
 
 const express = require('express');
-const fs = require('fs');
 const path = require('path');
 
 const { score } = require('./scoring');
@@ -23,10 +22,8 @@ app.get('/api/health', (req, res) => {
 });
 
 app.get('/api/questions', (req, res) => {
-  const questions = JSON.parse(
-    fs.readFileSync(path.join(__dirname, '..', 'data', 'questions.json'), 'utf8')
-  );
-  res.json(questions);
+  // require 内联 JSON（esbuild 打包要求，require 有缓存，无性能损耗）
+  res.json(require('../data/questions.json'));
 });
 
 app.post('/api/result', (req, res) => {

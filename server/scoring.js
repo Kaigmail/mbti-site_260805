@@ -1,14 +1,8 @@
 'use strict';
 
-const fs = require('fs');
-const path = require('path');
-
-const questionsData = JSON.parse(
-  fs.readFileSync(path.join(__dirname, '..', 'data', 'questions.json'), 'utf8')
-);
-const pairsData = JSON.parse(
-  fs.readFileSync(path.join(__dirname, '..', 'data', 'pairs.json'), 'utf8')
-);
+// 用相对路径 require 内联 JSON（Netlify esbuild 打包要求：动态 path.join 会路径错位）
+const questionsData = require('../data/questions.json');
+const pairsData = require('../data/pairs.json');
 
 /**
  * Score an array of answer indexes (one per question).
