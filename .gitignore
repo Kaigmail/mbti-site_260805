@@ -4,3 +4,10 @@ data/results.db
 
 .codex_monitor.json
 .env
+
+# Local Netlify folder
+.netlify
+
+data/results.db-*
+*.sqlite-wal
+*.sqlite-shm
