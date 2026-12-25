@@ -4,10 +4,47 @@ const fs = require('node:fs');
 const { DatabaseSync } = require('node:sqlite');
 let db;
 
+const currentColumns = ['id', 'created_at', 'code', 'name', 'short_title', 'keywords', 'dimension_scores', 'answers', 'submission_id'];
+
+function existingSchema(file) {
+  if (!fs.existsSync(file)) return 'empty';
+  const conn = new DatabaseSync(file, { readOnly: true });
+  try {
+    const columns = new Set(conn.prepare('PRAGMA table_info(results)').all().map(row => row.name));
+    if (!columns.size) return 'empty';
+    if (currentColumns.every(column => columns.has(column))) return 'current';
+    if (columns.has('label_code') && columns.has('scores_json') && !columns.has('submission_id')) return 'legacy';
+    return 'incompatible';
+  } finally {
+    conn.close();
+  }
+}
+
+function databasePath() {
+  const configured = process.env.SQLITE_PATH;
+  let file = path.resolve(configured || path.join(__dirname, '..', 'data', 'results.db'));
+  if (!configured) {
+    const replacement = path.join(path.dirname(file), 'results-v2.db');
+    if (existingSchema(file) === 'legacy') {
+      file = replacement;
+      console.warn('[db] Legacy SQLite retained; using results-v2.db');
+    } else if (!fs.existsSync(file) && fs.existsSync(replacement)) {
+      file = replacement;
+    }
+  }
+  const schema = existingSchema(file);
+  if (schema === 'legacy' || schema === 'incompatible') {
+    const error = new Error('Incompatible SQLite results schema; existing database preserved. Set SQLITE_PATH to a new database file.');
+    error.code = 'INCOMPATIBLE_SQLITE_SCHEMA';
+    throw error;
+  }
+  return file;
+}
+
 function initDB() {
   if (db) return db;
   if (process.env.DB_TYPE && process.env.DB_TYPE !== 'sqlite') throw new Error('DB_TYPE must be sqlite');
-  const file = path.resolve(process.env.SQLITE_PATH || path.join(__dirname, '..', 'data', 'results.db'));
+  const file = databasePath();
   fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
   const conn = new DatabaseSync(file);
   try {
