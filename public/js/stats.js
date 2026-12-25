@@ -57,10 +57,10 @@ function renderStats(data) {
   const percentages = data.percentages || {};
 
   // 12 个角色逐个显示:有数据的排前面,再按人数从多到少
-  const rows = DEFAULT_CODES
+  const rows = [...new Set([...DEFAULT_CODES, ...Object.keys(byCode)])]
     .map((code) => ({
       code,
-      name: CODE_NAMES[code] || code,
+      name: CODE_NAMES[code] || ('历史其他角色：' + code),
       count: Number(byCode[code]) || 0,
       percent: Number(percentages[code]) || 0,
     }))
@@ -76,7 +76,7 @@ function renderStats(data) {
       (row) => `
       <li class="stat-row">
         <span class="name">${escapeHtml(row.name)}</span>
-        <span class="count">${row.count} 人</span>
+        <span class="count">${row.count} 次</span>
         <span class="percent">${toPercent(row.percent)}%</span>
       </li>`
     )
@@ -99,10 +99,11 @@ function renderStats(data) {
   body.innerHTML = `
     <div class="stats-total">
       <span class="num">${total}</span>
-      <span class="label">总测试人数</span>
+      <span class="label">总测试次数</span>
     </div>
-    <section class="stats-section" aria-label="各角色人数">
-      <h2>🧭 各角色人数</h2>
+    <p class="foot">按保存记录计数；新测试已去重，历史记录保留，可能包含重复保存。不代表独立人数。</p>
+    <section class="stats-section" aria-label="各角色次数">
+      <h2>🧭 各角色次数</h2>
       <ul class="stat-list">${listHtml}</ul>
     </section>
     <section class="stats-section" aria-label="角色分布图">

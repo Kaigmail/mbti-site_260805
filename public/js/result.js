@@ -23,40 +23,28 @@ function showToast(message, type) {
  * 成功 → 轻提示"测试结果已保存"
  * 失败 → 提示"结果展示成功,但保存记录失败,请稍后再试",报告保留
  */
-function saveResultAsync(result) {
-  let answers = null;
-  try {
-    const raw = sessionStorage.getItem(ANSWERS_KEY);
-    if (raw) answers = JSON.parse(raw);
-  } catch (err) {
-    answers = null;
+async function saveResultAsync() {
+  let submission_id = sessionStorage.getItem('mbti_submission_id');
+  if (!submission_id) {
+    submission_id = crypto.randomUUID();
+    sessionStorage.setItem('mbti_submission_id', submission_id);
   }
-  fetch('/api/save', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      code: result.code,
-      name: result.name,
-      short_title: result.short_title,
-      keywords: result.keywords,
-      dimension_scores: result.dimension_scores,
-      answers,
-    }),
-  })
-    .then((res) => {
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return res.json();
-    })
-    .then((data) => {
-      if (data && data.ok) {
-        showToast('测试结果已保存', 'ok');
-      } else {
-        showToast('结果展示成功,但保存记录失败,请稍后再试', 'fail');
-      }
-    })
-    .catch(() => {
-      showToast('结果展示成功,但保存记录失败,请稍后再试', 'fail');
+  if (sessionStorage.getItem('mbti_saved_submission') === submission_id) return;
+  try {
+    const answers = JSON.parse(sessionStorage.getItem(ANSWERS_KEY));
+    const res = await fetch('/api/save', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ answers, submission_id }),
     });
+    if (!res.ok) throw new Error('Save failed');
+    const data = await res.json();
+    if (!data.ok || data.id == null) throw new Error('Invalid response');
+    sessionStorage.setItem('mbti_saved_submission', submission_id);
+    sessionStorage.setItem('mbti_saved_id', String(data.id));
+    showToast('测试结果已保存', 'ok');
+  } catch {
+    showToast('报告已生成，保存失败。刷新页面可重试。', 'fail');
+  }
 }
 
 function redirectHome() {
@@ -132,7 +120,7 @@ function renderResult(result) {
   });
   const again = page.querySelector('.again');
   again.addEventListener('click', () => {
-    sessionStorage.removeItem(STORAGE_KEY);
+    [STORAGE_KEY, ANSWERS_KEY, 'mbti_submission_id', 'mbti_saved_submission', 'mbti_saved_id'].forEach(key => sessionStorage.removeItem(key));
     window.location.href = '/index.html';
   });
 }
@@ -151,6 +139,6 @@ function init() {
     return;
   }
   renderResult(result);
-  saveResultAsync(result);
+  saveResultAsync();
 }
 init();

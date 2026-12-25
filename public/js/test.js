@@ -133,6 +133,8 @@ async function submitAnswers() {
     }
     const result = await resultRes.json();
     // 答案存档,结果页渲染后再异步保存(不阻塞用户看报告)
+    sessionStorage.setItem('mbti_submission_id', crypto.randomUUID());
+    sessionStorage.removeItem('mbti_saved_submission');
     sessionStorage.setItem('mbti_answers', JSON.stringify(answers));
     sessionStorage.setItem(STORAGE_KEY, JSON.stringify(result));
     window.location.href = '/result.html';
